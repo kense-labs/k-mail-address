@@ -1,4 +1,4 @@
-namespace core;
+namespace mail_address_core;
 import std;
 
 fn has_crlf(s: const u8[:]) -> bool {

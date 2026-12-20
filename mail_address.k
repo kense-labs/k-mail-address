@@ -1,6 +1,6 @@
 namespace mail_address;
 import std;
-import .internal.core;
+import .internal.mail_address_core;
 
 struct AddressResult {
     ok:               bool = false,
@@ -20,7 +20,7 @@ fn address_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
-    if raw.len == 0 || core::has_crlf(raw) {
+    if raw.len == 0 || mail_address_core::has_crlf(raw) {
         return AddressResult { ok: false, rc: 1, .. };
     }
     var spec = raw;
@@ -50,10 +50,10 @@ fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
     }
     let local = spec[..at];
     let dom = spec[at + 1..];
-    if local.len == 0 || local.len > 64 || !core::valid_local(local) {
+    if local.len == 0 || local.len > 64 || !mail_address_core::valid_local(local) {
         return AddressResult { ok: false, rc: 3, .. };
     }
-    if !core::valid_domain(dom) {
+    if !mail_address_core::valid_domain(dom) {
         return AddressResult { ok: false, rc: 4, .. };
     }
     addr_out.clear();
