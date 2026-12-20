@@ -1,6 +1,6 @@
 # k-mail-address
 
-K0524 · 邮件地址解析 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0524 · 邮件地址解析 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 RFC 5322 邮件地址解析（支持 "Display Name <local@domain>" 与裸地址）：校验本地部分、域名与 CRLF 注入防护。
 
@@ -11,7 +11,7 @@ RFC 5322 邮件地址解析（支持 "Display Name <local@domain>" 与裸地址�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import mail_address;`：
 
 ```sh
-k add kense-labs/k-mail-address --version "^0.1.0"
+k add kense-labs/k-mail-address --version "^0.1.1"
 k lock
 k audit
 ```
