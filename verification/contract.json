@@ -1,0 +1,8 @@
+{
+  "scope": "RFC 5322 邮件地址解析（支持 \"Display Name <local@domain>\" 与裸地址）：校验本地部分、域名与 CRLF 注入防护。",
+  "domain": "带显示名与裸地址、连续点/首尾点、缺失域名点、多 @ 及 CRLF 头部注入组合。",
+  "mutant": [
+    "local.len == 0 || local.len > 64",
+    "local.len == 0 || local.len > 65"
+  ]
+}
