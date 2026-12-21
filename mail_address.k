@@ -10,7 +10,7 @@ struct AddressResult {
     domain_len:       i64  = 0,
 }
 
-fn address_diagnostic(rc: i64) -> const u8[:] {
+inline fn address_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "header_injection_or_empty_address"; }
     if rc == 2 { return "malformed_angle_brackets_or_at"; }
@@ -19,7 +19,7 @@ fn address_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_address_error";
 }
 
-fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
+inline fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
     if raw.len == 0 || mail_address_core::has_crlf(raw) {
         return AddressResult { ok: false, rc: 1, .. };
     }
@@ -28,15 +28,16 @@ fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
     var lt: i64 = -1;
     var gt: i64 = -1;
     for i in raw.len {
-        if raw[i] == 60 { lt = i; }
-        else if raw[i] == 62 { gt = i; }
+        let b = raw[i];
+        if b == 60 { lt = i; }
+        else if b == 62 { gt = i; }
     }
     if lt >= 0 || gt >= 0 {
         if lt < 0 || gt <= lt + 1 || gt != raw.len - 1 {
             return AddressResult { ok: false, rc: 2, .. };
         }
         has_name = lt > 0;
-        spec = raw[lt + 1..gt];
+        spec = mail_address_core::_k_sub(raw[..], lt + 1, gt);
     }
     var at: i64 = -1;
     for i in spec.len {
@@ -48,8 +49,8 @@ fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
     if at <= 0 || at + 1 >= spec.len {
         return AddressResult { ok: false, rc: 2, .. };
     }
-    let local = spec[..at];
-    let dom = spec[at + 1..];
+    let local = mail_address_core::_k_sub(spec, 0, at);
+    let dom = mail_address_core::_k_sub(spec, at + 1, spec.len);
     if local.len == 0 || local.len > 64 || !mail_address_core::valid_local(local) {
         return AddressResult { ok: false, rc: 3, .. };
     }
@@ -57,12 +58,17 @@ fn parse_address(raw: const u8[:], addr_out: u8[>..]&) -> AddressResult {
         return AddressResult { ok: false, rc: 4, .. };
     }
     addr_out.clear();
-    addr_out.append(local);
-    addr_out.push(64);
-    for i in dom.len {
-        var c = dom[i];
-        if c >= 65 && c <= 90 { c += 32; }
-        addr_out.push(c);
+    var buf: u8[320] = [0; 320];
+    let llen = local.len; let dlen = dom.len;
+    let total = llen + 1 + dlen;
+    let dst = buf[0..total];
+    for i in llen { dst[i] = local[i]; }
+    dst[llen] = 64;
+    let ddst = dst[llen + 1..total];
+    for i in dlen {
+        let c = dom[i];
+        ddst[i] = if c >= 65 && c <= 90 { c + 32 } else { c };
     }
-    return AddressResult { ok: true, rc: 0, has_display_name: has_name, local_len: local.len, domain_len: dom.len };
+    addr_out.append(dst);
+    return AddressResult { ok: true, rc: 0, has_display_name: has_name, local_len: llen, domain_len: dlen };
 }

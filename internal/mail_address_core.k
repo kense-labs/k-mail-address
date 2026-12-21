@@ -1,12 +1,17 @@
 namespace mail_address_core;
 import std;
 
-fn has_crlf(s: const u8[:]) -> bool {
+inline fn _k_sub(b: const u8[:], a: i64, c: i64) -> const u8[:] {
+    let lo = if a < 0 { 0 } else if a > b.len { b.len } else { a };
+    let hi = if c < lo { lo } else if c > b.len { b.len } else { c };
+    return b[lo..hi];
+}
+inline fn has_crlf(s: const u8[:]) -> bool {
     for i in s.len { if s[i] == 13 || s[i] == 10 || s[i] == 0 { return true; } }
     return false;
 }
 
-fn valid_local(s: const u8[:]) -> bool {
+inline fn valid_local(s: const u8[:]) -> bool {
     if s.len == 0 || s[0] == 46 || s[s.len - 1] == 46 { return false; }
     var prev_dot = false;
     for i in s.len {
@@ -23,7 +28,7 @@ fn valid_local(s: const u8[:]) -> bool {
     return true;
 }
 
-fn valid_domain(d: const u8[:]) -> bool {
+inline fn valid_domain(d: const u8[:]) -> bool {
     if d.len < 3 || d.len > 253 || d[0] == 46 || d[d.len - 1] == 46 { return false; }
     var dots: i64 = 0;
     var prev_dot = false;
